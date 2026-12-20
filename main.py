@@ -326,7 +326,20 @@ def draw_caption(d):
     d.rectangle(box(0, 934, W, H), fill=INK)
     line(d, [(0, 934), (W, 934)], fill=COFFEE_L, width=5)
     text = "\u201cI was nowhere near it.\u201d"
-    font = ImageFont.truetype(FONT, s(54))
+    font = None
+    for cand in (FONT,
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                 "/usr/local/lib/python3.13/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans-Bold.ttf"):
+        try:
+            font = ImageFont.truetype(cand, s(54))
+            break
+        except OSError:
+            continue
+    if font is None:
+        try:
+            font = ImageFont.load_default(size=s(54))
+        except TypeError:
+            font = ImageFont.load_default()
     tw = d.textlength(text, font=font)
     d.text(((s(W) - tw) / 2, s(950)), text, font=font, fill=(255, 240, 220))
     paw_print(d, 92, 982, 0.62, angle=-18, fill=(255, 190, 120))
